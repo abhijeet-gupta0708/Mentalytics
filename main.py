@@ -1,27 +1,40 @@
 # Connecting our model with fast api
 import pandas as pd
 import joblib
-from pydantic import BaseModel
+from pydantic import BaseModel,Field
+from typing import Literal
 from fastapi import FastAPI
 model=joblib.load('Mental_Health_Model.pkl')
+
+print(type(model))
+print(model)
+
+
+
+# Describing what we are sending back to Our Fast Api server
+
+class PredictionResponse(BaseModel):
+    predicted_Mental_Health_Score :float
+
 
 
 # 1st Pydantic Model
 
 class StudentData(BaseModel):
-    Age                           :int
-    Gender                        :str
+    Age                           :int=Field(...,ge=10,le=100)
+    Gender                        :Literal["Male","Female"]
     Country                       :str
-    Academic_Level                :str
-    Most_Used_Platform            :str
-    Purpose_Of_Use                :str
-    Avg_Daily_Usage_Hours         :float
-    Daily_Unlocks                 :int
-    Study_Hours                   :float
-    Physical_Activity_Hours       :float
-    Sleep_Hours_Per_Night         :float
-    Stress_Level                  :str
-    Mental_Health_Score           :float
+    Academic_Level                :Literal['Undergraduate', 'Graduate', 'High School']
+    Most_Used_Platform            :Literal[ 'Facebook',  'LinkedIn', 'Instagram',  'Snapchat',   'Twitter',   'YouTube',
+    'TikTok',      'LINE', 'KakaoTalk', 'VKontakte',  'WhatsApp',    'WeChat']
+    Purpose_Of_Use                :Literal['Networking', 'Education', 'Entertainment','News']
+    Avg_Daily_Usage_Hours         :float=Field(...,ge=0,le=24)
+    Daily_Unlocks                 :int=Field(...,ge=0)
+    Study_Hours                   :float=Field(...,ge=0,le=24)
+    Physical_Activity_Hours       :float=Field(...,ge=0,le=24)
+    Sleep_Hours_Per_Night         :float=Field(...,ge=0,le=24)
+    Stress_Level                  :Literal['Medium', 'Low', 'Very High', 'High']
+   
 
 app=FastAPI()
 
@@ -30,13 +43,13 @@ def greet():
     return ("Welcome")
 
 
-@app.post('/predict')
+@app.post('/predict',response_model=PredictionResponse)
 
 def pred(data: StudentData):
     inputrow=pd.DataFrame(
         [
             {
-                'Age':data.age,
+                'Age':data.Age,
                 'Gender':data.Gender,
                 'Academic_Level':data.Academic_Level,
                 'Most_Used_Platform':data.Most_Used_Platform,
@@ -47,8 +60,9 @@ def pred(data: StudentData):
                 'Physical_Activity_Hours':data.Physical_Activity_Hours,
                 'Sleep_Hours_Per_Night':data.Sleep_Hours_Per_Night,
                 'Stress_Level':data.Stress_Level,
-                'country':data.Country,
                 
             }
         ]
     )
+    prediction=model.predict(inputrow)[0]
+    return PredictionResponse(predicted_Mental_Health_Score=prediction)
