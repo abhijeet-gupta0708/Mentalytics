@@ -4,6 +4,7 @@ import joblib
 from pydantic import BaseModel,Field
 from typing import Literal
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 model=joblib.load('Mental_Health_Model.pkl')
 
 print(type(model))
@@ -37,6 +38,12 @@ class StudentData(BaseModel):
    
 
 app=FastAPI()
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
 
 @app.get('/')
 def greet():
