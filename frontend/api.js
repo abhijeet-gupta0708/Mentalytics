@@ -1,6 +1,6 @@
 /* api.js — transport layer for the Mentalyst FastAPI backend */
 
-const DEFAULT_API_BASE = "http://127.0.0.1:8000";
+const DEFAULT_API_BASE = https://mentalytics-9i0s.onrender.com/;
 const TIMEOUT_MS = 12000;
 
 export class ApiError extends Error {
