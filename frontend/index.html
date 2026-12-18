@@ -1,0 +1,427 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2f1eb" />
+    <meta
+      name="description"
+      content="Mentalyst turns student habit signals into a transparent mental health score using a FastAPI-backed prediction model."
+    />
+    <title>Mentalyst — Student wellbeing, made legible</title>
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("mentalyst-theme");
+          var system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme =
+            saved === "light" || saved === "dark" ? saved : system;
+        } catch (_) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#workspace">Skip to assessment</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#top" aria-label="M Mentalyst">
+          <span class="brand-mark" aria-hidden="true">M<span class="brand-dot"></span></span>
+          <span class="brand-name">Mentalyst</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Primary navigation">
+          <a href="#workspace">Assessment desk</a>
+          <a href="#read-score">Reading the score</a>
+          <a href="#api-note">API</a>
+        </nav>
+
+        <details class="mobile-nav">
+          <summary>
+            <span>Menu</span>
+            <span class="mobile-nav__icon" aria-hidden="true">≡</span>
+          </summary>
+          <nav aria-label="Mobile navigation">
+            <a href="#workspace">Assessment desk</a>
+            <a href="#read-score">Reading the score</a>
+            <a href="#api-note">API</a>
+          </nav>
+        </details>
+
+        <div class="header-right">
+          <span class="api-health" id="api-health" data-state="checking">
+            <span class="api-health__dot" aria-hidden="true"></span>
+            <span id="api-health-text">Checking API</span>
+          </span>
+
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Day" aria-pressed="false" title="Switch between day and night mode">
+            <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            </svg>
+            <svg class="theme-toggle__moon" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M20.5 14.4A8.5 8.5 0 1 1 9.6 3.5a7 7 0 1 0 10.9 10.9Z"></path>
+            </svg>
+            <span class="theme-toggle__label" id="theme-toggle-label">Day</span>
+          </button>
+
+          <a class="btn btn--small btn--dark header-cta" href="#workspace">Run a check</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="top">
+      <!-- Section 1: Hero -->
+      <section class="hero container" aria-labelledby="hero-title">
+        <div class="hero-shell">
+          <div class="hero-copy">
+            <p class="eyebrow eyebrow--light"><span class="eyebrow-dot" aria-hidden="true"></span> Student wellbeing / prediction desk</p>
+            <h1 id="hero-title">Read the week before it reads you.</h1>
+            <p class="hero-lead">
+              Eleven everyday signals become one clear score from 0 to 10. Mentalyst gives students and advisers
+              a calm starting point for better conversations — not a diagnosis.
+            </p>
+            <div class="hero-actions">
+              <a class="btn btn--acid" href="#workspace">Open the desk <span aria-hidden="true">↗</span></a>
+              <a class="btn btn--outline-light" href="#read-score">How to read it</a>
+            </div>
+            <dl class="hero-stats" aria-label="Product facts">
+              <div><dt>Signals</dt><dd>11</dd></div>
+              <div><dt>Scale</dt><dd>0–10</dd></div>
+              <div><dt>Engine</dt><dd>FastAPI</dd></div>
+            </dl>
+          </div>
+
+          <aside class="hero-device" aria-label="Example prediction readout">
+            <div class="device-top">
+              <span class="device-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span>MENTALYST / READOUT</span>
+              <span class="device-live"><i aria-hidden="true"></i> LIVE</span>
+            </div>
+
+            <div class="device-main">
+              <p class="device-label">Example wellbeing score</p>
+              <p class="device-score"><span>07.4</span><small>/10</small></p>
+              <div class="device-meter" aria-hidden="true"><span></span></div>
+              <p class="device-band">STEADY PATTERN · 11 SIGNALS READ</p>
+            </div>
+
+            <div class="device-signals">
+              <div><span>Sleep</span><b aria-hidden="true"><i style="width: 72%"></i></b><em>7.2h</em></div>
+              <div><span>Movement</span><b aria-hidden="true"><i style="width: 44%"></i></b><em>2.2h</em></div>
+              <div><span>Study</span><b aria-hidden="true"><i style="width: 58%"></i></b><em>4.5h</em></div>
+              <div><span>Stress</span><b class="warn" aria-hidden="true"><i style="width: 65%"></i></b><em>Medium</em></div>
+            </div>
+
+            <div class="device-foot">
+              <span>Screening signal, not a diagnosis.</span>
+              <span aria-hidden="true">→</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- Section 2: Core workspace -->
+      <section class="workspace container" id="workspace" aria-labelledby="workspace-title">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">02 / Assessment desk</p>
+            <h2 id="workspace-title">Enter the week. Get the read.</h2>
+          </div>
+          <p class="section-note">
+            Values are checked in the browser, then sent to your FastAPI <code>/predict</code> route.
+          </p>
+        </div>
+
+        <div class="workspace-grid">
+          <form class="form-card" id="prediction-form">
+            <div class="desk-toolbar">
+              <div>
+                <p class="eyebrow">Input panel</p>
+                <h3>Student profile</h3>
+              </div>
+              <div class="preset-row" role="group" aria-label="Quick profiles">
+                <button class="preset" type="button" data-preset="balanced">Balanced</button>
+                <button class="preset" type="button" data-preset="strained">Strained</button>
+                <button class="preset" type="button" data-preset="default">Default</button>
+              </div>
+            </div>
+
+            <ol class="step-strip" aria-hidden="true">
+              <li><span>01</span> Profile</li>
+              <li><span>02</span> Habits</li>
+              <li><span>03</span> Balance</li>
+            </ol>
+
+            <div class="error-summary" id="error-summary" role="alert" hidden>
+              <strong>Please check these fields:</strong>
+              <ul id="error-summary-list"></ul>
+            </div>
+
+            <fieldset class="fieldset">
+              <legend><span class="legend-index">01</span> Profile</legend>
+              <div class="form-grid">
+                <div class="field" data-field="Age">
+                  <label class="field__label" for="Age">Age</label>
+                  <input id="Age" name="Age" type="number" min="10" max="100" step="1" value="21" required inputmode="numeric" />
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Gender">
+                  <label class="field__label" for="Gender">Gender</label>
+                  <select id="Gender" name="Gender" required>
+                    <option value="Male" selected>Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Country">
+                  <label class="field__label" for="Country">Country</label>
+                  <input id="Country" name="Country" type="text" value="Other" required autocomplete="country-name" />
+                  <p class="field__hint">Required by the API; ignored by the model.</p>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Academic_Level">
+                  <label class="field__label" for="Academic_Level">Academic level</label>
+                  <select id="Academic_Level" name="Academic_Level" required>
+                    <option value="Undergraduate" selected>Undergraduate</option>
+                    <option value="Graduate">Graduate</option>
+                    <option value="High School">High School</option>
+                  </select>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="fieldset">
+              <legend><span class="legend-index">02</span> Digital habits</legend>
+              <div class="form-grid">
+                <div class="field" data-field="Most_Used_Platform">
+                  <label class="field__label" for="Most_Used_Platform">Most-used platform</label>
+                  <select id="Most_Used_Platform" name="Most_Used_Platform" required>
+                    <option value="Facebook" selected>Facebook</option>
+                    <option value="LinkedIn">LinkedIn</option>
+                    <option value="Instagram">Instagram</option>
+                    <option value="Snapchat">Snapchat</option>
+                    <option value="Twitter">Twitter</option>
+                    <option value="YouTube">YouTube</option>
+                    <option value="TikTok">TikTok</option>
+                    <option value="LINE">LINE</option>
+                    <option value="KakaoTalk">KakaoTalk</option>
+                    <option value="VKontakte">VKontakte</option>
+                    <option value="WhatsApp">WhatsApp</option>
+                    <option value="WeChat">WeChat</option>
+                  </select>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Purpose_Of_Use">
+                  <label class="field__label" for="Purpose_Of_Use">Primary reason for use</label>
+                  <select id="Purpose_Of_Use" name="Purpose_Of_Use" required>
+                    <option value="Networking" selected>Networking</option>
+                    <option value="Education">Education</option>
+                    <option value="Entertainment">Entertainment</option>
+                    <option value="News">News</option>
+                  </select>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Avg_Daily_Usage_Hours">
+                  <label class="field__label" for="Avg_Daily_Usage_Hours">Avg. daily usage</label>
+                  <div class="input-suffix">
+                    <input id="Avg_Daily_Usage_Hours" name="Avg_Daily_Usage_Hours" type="number" min="0" max="24" step="0.1" value="4" required inputmode="decimal" />
+                    <span aria-hidden="true">hrs</span>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Daily_Unlocks">
+                  <label class="field__label" for="Daily_Unlocks">Daily unlocks</label>
+                  <input id="Daily_Unlocks" name="Daily_Unlocks" type="number" min="0" step="1" value="134" required inputmode="numeric" />
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="fieldset">
+              <legend><span class="legend-index">03</span> Daily balance</legend>
+              <div class="form-grid">
+                <div class="field" data-field="Study_Hours">
+                  <label class="field__label" for="Study_Hours">Study hours</label>
+                  <div class="input-suffix">
+                    <input id="Study_Hours" name="Study_Hours" type="number" min="0" max="24" step="0.1" value="4.5" required inputmode="decimal" />
+                    <span aria-hidden="true">hrs</span>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Physical_Activity_Hours">
+                  <label class="field__label" for="Physical_Activity_Hours">Physical activity</label>
+                  <div class="input-suffix">
+                    <input id="Physical_Activity_Hours" name="Physical_Activity_Hours" type="number" min="0" max="24" step="0.1" value="2.2" required inputmode="decimal" />
+                    <span aria-hidden="true">hrs</span>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Sleep_Hours_Per_Night">
+                  <label class="field__label" for="Sleep_Hours_Per_Night">Sleep per night</label>
+                  <div class="input-suffix">
+                    <input id="Sleep_Hours_Per_Night" name="Sleep_Hours_Per_Night" type="number" min="0" max="24" step="0.1" value="6.7" required inputmode="decimal" />
+                    <span aria-hidden="true">hrs</span>
+                  </div>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+
+                <div class="field" data-field="Stress_Level">
+                  <label class="field__label" for="Stress_Level">Stress level</label>
+                  <select id="Stress_Level" name="Stress_Level" required>
+                    <option value="Low">Low</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="High">High</option>
+                    <option value="Very High">Very High</option>
+                  </select>
+                  <p class="field__error" aria-live="polite"></p>
+                </div>
+              </div>
+            </fieldset>
+
+            <details class="payload-details">
+              <summary>View request payload</summary>
+              <pre id="payload-preview">{}</pre>
+            </details>
+
+            <div class="submit-row">
+              <p class="submit-note">POST <code>/predict</code> · JSON body</p>
+              <button class="btn btn--dark btn--submit" type="submit" id="predict-btn">
+                <span class="btn-label">Predict score</span>
+                <span class="btn-spinner" aria-hidden="true"></span>
+              </button>
+            </div>
+          </form>
+
+          <section class="result-card" id="result-card" aria-labelledby="result-title" aria-busy="false">
+            <div class="result-head">
+              <div>
+                <p class="eyebrow eyebrow--light">Live output</p>
+                <h3 id="result-title">Prediction readout</h3>
+                <p class="result-meta" id="last-run">Awaiting first run</p>
+              </div>
+              <span class="status-chip" id="status-chip">Idle</span>
+            </div>
+
+            <div class="result-body">
+              <div class="state state--empty" id="state-empty">
+                <div class="empty-orbit" aria-hidden="true"><span></span></div>
+                <h4>No score yet</h4>
+                <p>Complete the form and run the model. Your score and the signals behind it will appear here.</p>
+              </div>
+
+              <div class="state state--loading" id="state-loading" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                <h4>Reading the pattern…</h4>
+                <p>Sending inputs to the prediction API.</p>
+              </div>
+
+              <div class="state state--error" id="state-error" role="alert" hidden>
+                <span class="state-icon" aria-hidden="true">!</span>
+                <h4>We couldn’t run the model</h4>
+                <p id="error-message">Check the API connection and try again.</p>
+              </div>
+
+              <div class="state state--score" id="state-score" hidden>
+                <div class="score-visual">
+                  <div class="score-dial">
+                    <svg viewBox="0 0 132 132" aria-hidden="true">
+                      <circle class="dial-track" cx="66" cy="66" r="56"></circle>
+                      <circle class="dial-progress" id="dial-progress" cx="66" cy="66" r="56" pathLength="100"></circle>
+                    </svg>
+                    <div class="dial-center">
+                      <p class="score-value"><span id="score-number">0.0</span><small>/10</small></p>
+                      <span class="dial-caption">SCORE</span>
+                    </div>
+                  </div>
+
+                  <div class="score-copy">
+                    <p class="score-kicker">Estimated wellbeing score</p>
+                    <p class="score-caption">A single read from the habit pattern you entered.</p>
+                    <div class="score-interpretation">
+                      <span class="pill" id="score-band">Steady</span>
+                      <p id="score-note">This pattern looks balanced across the inputs you provided.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="score-meter" id="score-meter" role="meter" aria-label="Estimated wellbeing score" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+                  <span id="score-fill"></span>
+                </div>
+                <div class="meter-labels" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+
+                <div class="signal-chips" id="signal-chips" aria-label="Signals used for this prediction"></div>
+
+                <p class="disclaimer">A screening signal, not a diagnosis. Talk to a qualified professional for support.</p>
+              </div>
+            </div>
+
+            <p class="status" id="status" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+      </section>
+
+      <!-- Section 3: Secondary panel + footer -->
+      <section class="read-score container" id="read-score" aria-labelledby="read-score-title">
+        <div class="section-head section-head--compact">
+          <div>
+            <p class="eyebrow">03 / Reading the score</p>
+            <h2 id="read-score-title">A number with boundaries.</h2>
+          </div>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <span class="info-index">01</span>
+            <h3>Inputs stay visible</h3>
+            <p>Every value maps directly to a model feature. Open “View request payload” to see exactly what was sent.</p>
+          </article>
+          <article class="info-card">
+            <span class="info-index">02</span>
+            <h3>Use it as a trend</h3>
+            <p>One score is a snapshot. The useful signal is how it changes when sleep, stress or study load changes.</p>
+          </article>
+          <article class="info-card" id="api-note">
+            <span class="info-index">03</span>
+            <h3>Backend contract</h3>
+            <p>Posts JSON to <code>POST /predict</code> on <code>http://127.0.0.1:8000</code>. Override with <code>window.MENTALYST_API_BASE</code>.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <div class="brand footer-brand">
+          <span class="brand-mark" aria-hidden="true">M<span class="brand-dot"></span></span>
+          <span class="brand-name">Mentalyst</span>
+        </div>
+        <p>Built for clearer conversations about student wellbeing.</p>
+        <a href="#top">Back to top ↑</a>
+      </div>
+    </footer>
+
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
