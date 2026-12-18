@@ -1,7 +1,7 @@
 /* api.js — transport layer for the Mentalyst FastAPI backend */
 
-const DEFAULT_API_BASE = https://mentalytics-9i0s.onrender.com/;
-const TIMEOUT_MS = 12000;
+const DEFAULT_API_BASE = "http://127.0.0.1:8000";
+const TIMEOUT_MS = 30000;
 
 export class ApiError extends Error {
   constructor(message, status = 0, fieldErrors = {}) {
@@ -81,8 +81,20 @@ export function buildPayload(form) {
 }
 
 export function getApiBase() {
-  const configured = window.MENTALYST_API_BASE || DEFAULT_API_BASE;
-  return String(configured).replace(/\/+$/, "");
+  const configured = window.MENTALYST_API_BASE;
+  if (configured) return String(configured).replace(/\/+$/, "");
+
+  const { hostname, origin, protocol } = window.location;
+  if (hostname === "localhost" || hostname === "127.0.0.1") {
+    return DEFAULT_API_BASE;
+  }
+
+  // When deployed as one app, frontend and API share the same origin.
+  if (protocol === "http:" || protocol === "https:") {
+    return origin.replace(/\/+$/, "");
+  }
+
+  return DEFAULT_API_BASE;
 }
 
 /**
@@ -93,7 +105,7 @@ export async function checkApiHealth() {
   const timeout = setTimeout(() => controller.abort(), 3500);
 
   try {
-    const response = await fetch(`${getApiBase()}/`, { signal: controller.signal });
+    const response = await fetch(`${getApiBase()}/health`, { signal: controller.signal });
     return response.ok;
   } catch {
     return false;

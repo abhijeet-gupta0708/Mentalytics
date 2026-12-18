@@ -1,11 +1,19 @@
 # Connecting our model with fast api
-import pandas as pd
+from pathlib import Path
+
 import joblib
-from pydantic import BaseModel,Field
-from typing import Literal
+import pandas as pd
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-model=joblib.load('Mental_Health_Model.pkl')
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+from typing import Literal
+
+BASE_DIR = Path(__file__).resolve().parent
+MODEL_PATH = BASE_DIR / "Mental_Health_Model.pkl"
+FRONTEND_DIR = BASE_DIR / "frontend"
+
+model = joblib.load(MODEL_PATH)
 
 print(type(model))
 print(model)
@@ -37,20 +45,21 @@ class StudentData(BaseModel):
     Stress_Level                  :Literal['Medium', 'Low', 'Very High', 'High']
    
 
-app=FastAPI()
+app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
     allow_methods=["*"],
-    allow_headers=["*"]
+    allow_headers=["*"],
 )
 
-@app.get('/')
-def greet():
-    return ("Welcome")
+
+@app.get("/health")
+def health():
+    return {"status": "ok"}
 
 
-@app.post('/predict',response_model=PredictionResponse)
+@app.post("/predict", response_model=PredictionResponse)
 
 def pred(data: StudentData):
     inputrow=pd.DataFrame(
@@ -71,5 +80,10 @@ def pred(data: StudentData):
             }
         ]
     )
-    prediction=model.predict(inputrow)[0]
-    return PredictionResponse(predicted_Mental_Health_Score=prediction)
+    prediction = model.predict(inputrow)[0]
+    return PredictionResponse(predicted_Mental_Health_Score=float(prediction))
+
+
+# Serve the frontend when present (single-service deploy).
+if FRONTEND_DIR.exists():
+    app.mount("/", StaticFiles(directory=str(FRONTEND_DIR), html=True), name="frontend")
