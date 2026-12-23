@@ -436,9 +436,27 @@ h4 {
   border: 1px solid var(--line);
   border-radius: 999px;
   color: var(--ink-3);
+  font: inherit;
   font-size: var(--step--2);
   font-weight: 700;
   white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 160ms ease, color 160ms ease, background 160ms ease;
+}
+
+.api-health:hover {
+  border-color: var(--ink-2);
+  color: var(--ink);
+  background: var(--paper);
+}
+
+.api-health:active {
+  transform: translateY(1px);
+}
+
+.api-health:focus-visible {
+  outline: 3px solid var(--acid-deep);
+  outline-offset: 3px;
 }
 
 .api-health__dot {
@@ -446,6 +464,11 @@ h4 {
   height: 7px;
   background: var(--ink-3);
   border-radius: 50%;
+}
+
+.api-health[data-state="checking"] .api-health__dot,
+.api-health[data-state="waking"] .api-health__dot {
+  animation: pulse-dot 1.4s ease-in-out infinite;
 }
 
 .api-health[data-state="online"] {
@@ -456,6 +479,15 @@ h4 {
 .api-health[data-state="online"] .api-health__dot {
   background: var(--success);
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--success) 15%, transparent);
+}
+
+.api-health[data-state="waking"] {
+  color: var(--ink-2);
+  border-color: color-mix(in srgb, var(--acid) 75%, var(--line));
+}
+
+.api-health[data-state="waking"] .api-health__dot {
+  background: var(--ink-2);
 }
 
 .api-health[data-state="offline"] {
@@ -1848,6 +1880,16 @@ html[data-theme="dark"] .theme-toggle__moon {
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
   }
 }
 

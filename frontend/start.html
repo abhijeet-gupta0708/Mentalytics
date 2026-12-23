@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f2f1eb" />
+    <meta name="robots" content="noindex" />
+    <title>Starting Mentalyst…</title>
+
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem("mentalyst-theme");
+          var system = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          document.documentElement.dataset.theme =
+            saved === "light" || saved === "dark" ? saved : system;
+        } catch (_) {
+          document.documentElement.dataset.theme = "light";
+        }
+      })();
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="config.js"></script>
+
+    <style>
+      .wake {
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: var(--space-6);
+      }
+
+      .wake__card {
+        width: min(100%, 540px);
+        padding: var(--space-7);
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+      }
+
+      .wake__eyebrow {
+        margin: 0 0 var(--space-4);
+        color: var(--ink-3);
+        font-size: var(--step--2);
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .wake__card h1 {
+        margin: 0 0 var(--space-3);
+        font-family: var(--font-display);
+        font-size: var(--step-4);
+        font-weight: 650;
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+      }
+
+      .wake__status {
+        margin: 0 0 var(--space-5);
+        color: var(--ink-2);
+        font-size: var(--step-1);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .wake__meter {
+        height: 4px;
+        overflow: hidden;
+        background: var(--paper-deep);
+        border-radius: 999px;
+      }
+
+      .wake__meter span {
+        display: block;
+        width: 8%;
+        height: 100%;
+        background: var(--acid-deep);
+        border-radius: inherit;
+        transition: width 600ms ease;
+      }
+
+      .wake__hint {
+        margin: var(--space-4) 0 var(--space-6);
+        color: var(--ink-3);
+        font-size: var(--step--1);
+      }
+
+      .wake__card .btn {
+        text-decoration: none;
+      }
+
+      @media (max-width: 480px) {
+        .wake__card {
+          padding: var(--space-5);
+        }
+
+        .wake__card h1 {
+          font-size: var(--step-3);
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <main class="wake">
+      <section class="wake__card" aria-labelledby="wake-title">
+        <p class="wake__eyebrow">Mentalyst / connection</p>
+        <h1 id="wake-title">Waking the prediction desk.</h1>
+        <p class="wake__status" id="wake-status" role="status" aria-live="polite">
+          Checking the API…
+        </p>
+        <div class="wake__meter" aria-hidden="true"><span id="wake-fill"></span></div>
+        <p class="wake__hint">
+          The free-tier backend pauses when idle. Once it responds, this page opens the app
+          automatically — usually within a few seconds.
+        </p>
+        <a class="btn btn--dark" href="/">Open frontend now →</a>
+      </section>
+    </main>
+
+    <script type="module">
+      import { getApiBase } from "./api.js";
+
+      const status = document.querySelector("#wake-status");
+      const fill = document.querySelector("#wake-fill");
+      const apiBase = getApiBase();
+      const start = Date.now();
+      const maxWaitMs = 90000;
+      let attempts = 0;
+
+      async function ping() {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 4000);
+
+        try {
+          const response = await fetch(`${apiBase}/health`, {
+            signal: controller.signal,
+            cache: "no-store",
+          });
+          if (response.ok) {
+            status.textContent = "Backend ready. Opening Mentalyst…";
+            fill.style.width = "100%";
+            window.location.replace("/");
+            return;
+          }
+        } catch {
+          // Cold start or network hiccup — keep polling.
+        } finally {
+          clearTimeout(timeout);
+        }
+
+        attempts += 1;
+        const elapsed = Date.now() - start;
+        fill.style.width = `${Math.min(92, Math.round((elapsed / maxWaitMs) * 100))}%`;
+
+        if (elapsed < maxWaitMs) {
+          status.textContent =
+            attempts > 2 ? "Still waking the backend…" : "Waking the backend…";
+          setTimeout(ping, 1500);
+        } else {
+          status.textContent =
+            "The backend is taking longer than expected. You can open the frontend and retry there.";
+          fill.style.width = "100%";
+        }
+      }
+
+      ping();
+    </script>
+  </body>
+</html>

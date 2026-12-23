@@ -216,11 +216,48 @@ function applyValues(values) {
   updatePayloadPreview();
 }
 
-async function refreshApiHealth() {
-  const online = await checkApiHealth();
-  apiHealth.dataset.state = online ? "online" : "offline";
-  apiHealthText.textContent = online ? "API online" : "API offline";
+let healthRetryTimer = null;
+let healthAttempt = 0;
+const MAX_HEALTH_RETRIES = 4;
+
+function setHealth(state, text) {
+  apiHealth.dataset.state = state;
+  apiHealthText.textContent = text;
 }
+
+async function refreshApiHealth({ retry = false } = {}) {
+  clearTimeout(healthRetryTimer);
+
+  if (!retry) {
+    healthAttempt = 0;
+    setHealth("checking", "Checking API");
+  }
+
+  const result = await checkApiHealth();
+
+  if (result === "online") {
+    healthAttempt = 0;
+    setHealth("online", "API online");
+    return;
+  }
+
+  if (result === "offline") {
+    healthAttempt = 0;
+    setHealth("offline", "API offline");
+    return;
+  }
+
+  if (healthAttempt < MAX_HEALTH_RETRIES) {
+    healthAttempt += 1;
+    setHealth("waking", "Waking API…");
+    healthRetryTimer = setTimeout(() => refreshApiHealth({ retry: true }), 5000);
+  } else {
+    healthAttempt = 0;
+    setHealth("offline", "API offline");
+  }
+}
+
+apiHealth.addEventListener("click", () => refreshApiHealth());
 
 function populateSignalChips(payload) {
   const chips = [
@@ -291,6 +328,10 @@ function renderScore(score, payload) {
 
   scoreFill.style.width = `${clamped * 10}%`;
   setView("score");
+
+  clearTimeout(healthRetryTimer);
+  healthAttempt = 0;
+  setHealth("online", "API online");
 
   setChip("Ready", "success");
   setStatus("Prediction ready.", "success");

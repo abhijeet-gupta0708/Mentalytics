@@ -62,10 +62,10 @@
         </details>
 
         <div class="header-right">
-          <span class="api-health" id="api-health" data-state="checking">
+          <button class="api-health" id="api-health" type="button" data-state="checking" title="Recheck API connection">
             <span class="api-health__dot" aria-hidden="true"></span>
             <span id="api-health-text">Checking API</span>
-          </span>
+          </button>
 
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Day" aria-pressed="false" title="Switch between day and night mode">
             <svg class="theme-toggle__sun" viewBox="0 0 24 24" aria-hidden="true">
@@ -406,7 +406,7 @@
           <article class="info-card" id="api-note">
             <span class="info-index">03</span>
             <h3>Backend contract</h3>
-            <p>Posts JSON to <code>POST /predict</code> on <code>Local Code</code>. Override with <code>Render Code</code>.</p>
+            <p>Posts JSON to <code>POST /predict</code> on the configured API base. Set <code>window.MENTALYST_API_BASE</code> in <code>config.js</code> for a separate Render backend.</p>
           </article>
         </div>
       </section>

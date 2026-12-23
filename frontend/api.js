@@ -1,7 +1,8 @@
 /* api.js — transport layer for the Mentalyst FastAPI backend */
 
 const DEFAULT_API_BASE = "http://127.0.0.1:8000";
-const TIMEOUT_MS = 30000;
+const HEALTH_TIMEOUT_MS = 20000;
+const TIMEOUT_MS = 60000;
 
 export class ApiError extends Error {
   constructor(message, status = 0, fieldErrors = {}) {
@@ -98,17 +99,22 @@ export function getApiBase() {
 }
 
 /**
- * Lightweight startup check used by the header status pill.
+ * Status check used by the header pill.
+ * Returns "online", "offline", or "waking" — a slow/timed-out response on
+ * Render free-tier services is a cold start, not proof the API is offline.
  */
 export async function checkApiHealth() {
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 3500);
+  const timeout = setTimeout(() => controller.abort(), HEALTH_TIMEOUT_MS);
 
   try {
-    const response = await fetch(`${getApiBase()}/health`, { signal: controller.signal });
-    return response.ok;
+    const response = await fetch(`${getApiBase()}/health`, {
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    return response.ok ? "online" : "offline";
   } catch {
-    return false;
+    return "waking";
   } finally {
     clearTimeout(timeout);
   }
@@ -173,7 +179,7 @@ export async function requestPrediction(payload, { signal } = {}) {
     }
 
     throw new ApiError(
-      "Backend is offline. Start uvicorn on port 8000, then try again.",
+      "Could not reach the prediction API. If the backend is waking up after an idle period, wait a moment and try again.",
       0,
     );
   } finally {
